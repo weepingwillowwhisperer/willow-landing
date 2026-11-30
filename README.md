@@ -15,7 +15,7 @@ The app is not one router. React only owns `/` and `/nest`. Everything else unde
 | `/studio/` | Static HTML | `public/studio/index.html` |
 | `/samples/<pillar>/<file>.pdf` | Static file | `public/samples/` |
 
-Routes are declared in `src/main.jsx`. There is no catch-all route. A React path with no `<Route>` renders an empty outlet.
+Routes are declared in `src/main.jsx`. There is no catch-all route and no layout route. A path with no `<Route>` renders nothing inside the shell.
 
 ## Homepage
 
@@ -92,18 +92,21 @@ npm run build    # writes dist/
 npm run preview
 ```
 
-Preview matches the published shape: `/journal/` and `/studio/` (trailing slash) serve the static pages. `/journal` and `/studio` without the slash still hit the React shell.
+`npm run preview` serves `/journal/` and `/studio/` (trailing slash) as the static pages. `/journal` and `/studio` without the slash return the React shell. That split is Vite. Netlify does not copy it; see below.
 
 ## Netlify
 
 Build command: `npm run build`. Publish directory: `dist`.
 
-`netlify.toml` rewrites `/*` to `/index.html` with status 200 and does not set `force`. A 200 rewrite without `force` applies when no published file matches, so the files under `dist/journal/`, `dist/studio/`, and `dist/samples/` stay static. `/nest` has no file, so the rewrite loads the SPA and React Router renders `Nest`. Keep the trailing slash: the published file is `index.html` inside the directory, which is the URL `vite preview` serves.
+`netlify.toml` rewrites `/*` to `/index.html` with status 200 and does not set `force`. Netlify skips a redirect when a published file already matches the path, unless `force = true`. With no `force`, `dist/journal/index.html`, `dist/studio/index.html`, and the sample PDFs stay themselves. `/nest` has no file, so the rewrite loads the SPA and React Router renders `Nest`.
+
+Netlify normalizes trailing slashes before redirect rules. Pretty URLs, on by default in Netlify's docs, forward `/about` to `/about/`. Shadowing is the other half: a redirect does not run when a file matches, unless `force = true`. Netlify's own example is `/best-pets/dogs` still serving `dogs/index.html`. The same rule means `/journal` can serve `journal/index.html` here, while `vite preview` returns the SPA shell for that URL. This repo does not set `force`. The Pretty URLs toggle is in the Netlify UI (Project configuration → Post processing), not in `netlify.toml`.
 
 ## Pitfalls
 
-- Do not point `<Link>` at `/journal/`, `/studio/`, or a PDF. Client-side navigation never requests the file, and there is no matching `<Route>`, so the outlet is blank. Use `<a href>`. `<Link>` is only for `/` and `/nest`.
-- Keep the trailing slash. `/journal/` is the static page on preview and on Netlify. `/journal` is the empty React shell. Same for Studio.
+- Point `/journal/`, `/studio/`, and PDFs at `<a href>`. `<Link>` is for `/` and `/nest`. A `<Link>` to a static path never requests the file, and `main.jsx` has no `<Route>` for it, so the shell renders nothing.
+- On `vite preview`, `/journal/` and `/studio/` are the static pages. `/journal` and `/studio` return the React shell. Confirmed with the Vite version installed from this lockfile (`vite` 5.4.21).
+- On Netlify, `/journal` can still serve `journal/index.html` because the rewrite has no `force`, and Pretty URLs (when left on) forward `/journal` to `/journal/`. If a direct load of `/journal` shows the homepage, check Pretty URLs in the Netlify UI.
 - In `npm run dev`, open `/journal/index.html` and `/studio/index.html`. The trailing-slash URLs the homepage uses are blank in dev.
 - Do not add landing rules to `styles.css` without an `.lp` (or `.nest-page`) scope. That file is global on React routes.
 - The pillar nav label Studio (`#studio` on `/`) and the URL `/studio/` are different targets. Same for the Nest anchor and the Nest tool.
