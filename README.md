@@ -1,32 +1,43 @@
-# willow-landing
+# weepingwillowwhisperer.ai
 
-> **Two sites live here.** The React app at the top level is published by Netlify to willowwhisperer.com. The live weepingwillowwhisperer.ai site is the plain static site in [`weepingwillowwhisperer-ai/`](weepingwillowwhisperer-ai/README.md), deployed separately to Vercel.
+This is the source of the live site at https://weepingwillowwhisperer.ai.
+It is a plain static site: HTML, CSS, one small script, images and PDFs.
+There is nothing to install and nothing to build.
 
-Vite + React landing for Weeping Willow Whisperer LLC.
+## What is where
 
-## Routes
+- `src/index.html` is the home page. `src/style.css` holds the layout and `src/tokens.css` holds the brand colours and fonts.
+- `src/app.js` is the one small script (the theme switch).
+- `src/journal/` holds the journal and its essays.
+- `src/samples/` holds the free 2-page sample PDFs, one folder per pillar.
+- `src/assets/` holds the logos and the Whisper posters.
+- `src/404.html`, `src/robots.txt`, `src/sitemap.xml` and the icons sit at the top of `src/`.
 
-- `/` — Home
-- `/nest` — Nest pillar with interactive nervous system gradient
+Everything inside `src/` is served as-is at the root of the site, so `src/journal/index.html` is `/journal/`.
 
-## Local
+## How it deploys
 
-```bash
-npm install
-npm run dev
+The site lives on Vercel, in the project `willow-landing` (team `weepingwillow`).
+The Vercel project is **not** connected to this GitHub repository: pushing here does not change weepingwillowwhisperer.ai.
+It goes live by uploading this folder with the Vercel command line tool, from the repository root:
+
+```
+vercel          # makes a preview link to check first
+vercel --prod   # publishes to weepingwillowwhisperer.ai
 ```
 
-## Build
+`vercel.json` tells Vercel to skip any build step and serve the `src/` folder.
+That matches the project's current settings, so it changes nothing about how the site behaves.
 
-```bash
-npm run build
-```
+## willowwhisperer.com (Netlify)
 
-Output: `dist/`
+Netlify also publishes this repository, to willowwhisperer.com. Unlike Vercel, Netlify **is** connected to GitHub:
+every merge into `main` goes live there on its own. `netlify.toml` tells it to serve `src/` with no build step,
+so willowwhisperer.com shows the same site as weepingwillowwhisperer.ai.
 
-## Netlify
+## History
 
-Build command: `npm run build`
-Publish directory: `dist`
-
-`netlify.toml` handles the SPA redirect so `/nest` resolves on direct load.
+These files were imported on 6 December 2026 from the live production deployment
+(`dpl_CXNFnXFSLwyiA65oEdRr8ZMSBvvH`). Each of the 37 files was checked against
+Vercel's own fingerprint for it, so they are byte-for-byte what is live.
+The earlier React version of the site that lived in this repository is still in its git history.

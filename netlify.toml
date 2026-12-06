@@ -1,8 +1,5 @@
+# Netlify publishes this same static site to willowwhisperer.com.
+# No build step: serve the src/ folder as-is.
 [build]
-  command = "npm run build"
-  publish = "dist"
-
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
+  publish = "src"
+  command = ""
