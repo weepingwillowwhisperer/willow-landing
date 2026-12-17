@@ -3,8 +3,21 @@
   publish = "dist"
 
 [[redirects]]
-  # Serve real files and static pages first; unknown app paths render React's 404.
+  from = "/nest"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/nest/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/*"
+  to = "/404.html"
+  status = 404
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200
-  force = false
