@@ -3,6 +3,8 @@
   publish = "dist"
 
 [[redirects]]
+  # Serve real files and static pages first; unknown app paths render React's 404.
   from = "/*"
   to = "/index.html"
   status = 200
+  force = false

@@ -96,3 +96,11 @@
 
 .lp-foot { border-top:1px solid var(--hair); padding:22px 0 40px; }
 .lp-foot .lp-wrap { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 24px; }
+
+/* 404 */
+.nf-page { display:grid; place-items:center; padding:var(--lp-gutter); text-align:center; }
+.nf-content h1 { font-family:var(--lp-serif); font-style:italic; font-weight:400; color:var(--ink-head);
+  font-size:clamp(56px,10vw,112px); line-height:1; margin:0 0 24px; }
+.nf-content p { color:var(--ink-soft); font-family:var(--lp-serif); font-size:clamp(20px,3vw,26px); margin:0 0 36px; }
+.nf-link { display:inline-block; padding-bottom:3px; border-bottom:1px solid var(--ink); font-size:14px; }
+.nf-link:hover { opacity:.72; }
