@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import '../home.css'
 
 export default function NotFound() {
@@ -7,9 +6,9 @@ export default function NotFound() {
       <div className="nf-content">
         <h1>Willow</h1>
         <p>This path isn’t here.</p>
-        <Link to="/" className="nf-link">
+        <a href="/" className="nf-link">
           Return home <span aria-hidden="true">&rarr;</span>
-        </Link>
+        </a>
       </div>
     </main>
   )
