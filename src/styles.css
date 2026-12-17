@@ -634,6 +634,7 @@ footer.willow-footer a:hover{ color: var(--ash) }
   margin: 24px 0 16px;
   cursor: pointer;
   user-select: none;
+  touch-action: none;
 }
 .gradient-track .scale{
   position: absolute;
@@ -665,6 +666,10 @@ footer.willow-footer a:hover{ color: var(--ash) }
 }
 .gradient-handle:hover{
   box-shadow: 0 2px 12px rgba(45,45,45,.28);
+}
+.gradient-track:focus-visible .gradient-handle{
+  outline: 3px solid var(--ash);
+  outline-offset: 4px;
 }
 
 .nest-state-readout{

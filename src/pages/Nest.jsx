@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 
 // Three nervous system states. Position on the bar (0–100) maps to a state.
@@ -32,8 +32,8 @@ function getStateForPosition(pos) {
 
 export default function Nest() {
   const [pos, setPos] = useState(45) // start in Calibrated Vigilance
-  const [dragging, setDragging] = useState(false)
   const trackRef = useRef(null)
+  const activePointerRef = useRef(null)
 
   const updateFromClientX = useCallback((clientX) => {
     if (!trackRef.current) return
@@ -43,26 +43,39 @@ export default function Nest() {
   }, [])
 
   const onPointerDown = (e) => {
-    setDragging(true)
+    if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return
+    activePointerRef.current = e.pointerId
+    e.currentTarget.setPointerCapture(e.pointerId)
     updateFromClientX(e.clientX)
   }
 
-  useEffect(() => {
-    if (!dragging) return
-    const onMove = (e) => updateFromClientX(e.clientX)
-    const onUp = () => setDragging(false)
-    window.addEventListener('pointermove', onMove)
-    window.addEventListener('pointerup', onUp)
-    return () => {
-      window.removeEventListener('pointermove', onMove)
-      window.removeEventListener('pointerup', onUp)
-    }
-  }, [dragging, updateFromClientX])
+  const onPointerMove = (e) => {
+    if (activePointerRef.current !== e.pointerId) return
+    updateFromClientX(e.clientX)
+  }
 
-  // Keyboard accessibility
+  const onPointerEnd = (e) => {
+    if (activePointerRef.current !== e.pointerId) return
+    activePointerRef.current = null
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId)
+    }
+  }
+
   const onKeyDown = (e) => {
-    if (e.key === 'ArrowLeft')  setPos(p => Math.max(0, p - 2))
-    if (e.key === 'ArrowRight') setPos(p => Math.min(100, p + 2))
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault()
+      setPos(p => Math.max(0, p - 1))
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault()
+      setPos(p => Math.min(100, p + 1))
+    } else if (e.key === 'Home') {
+      e.preventDefault()
+      setPos(0)
+    } else if (e.key === 'End') {
+      e.preventDefault()
+      setPos(100)
+    }
   }
 
   const current = getStateForPosition(pos)
@@ -104,6 +117,9 @@ export default function Nest() {
             ref={trackRef}
             className="gradient-track"
             onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerEnd}
+            onPointerCancel={onPointerEnd}
             role="slider"
             tabIndex={0}
             aria-label="Nervous system state"
